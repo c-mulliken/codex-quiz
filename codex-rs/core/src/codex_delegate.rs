@@ -623,6 +623,7 @@ async fn handle_request_user_input(
     }
 
     let args = RequestUserInputArgs {
+        kind: event.kind,
         questions: event.questions,
     };
     let response_fut =

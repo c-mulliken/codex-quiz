@@ -5632,6 +5632,15 @@ pub struct ToolRequestUserInputOption {
     pub description: String,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "v2/")]
+/// EXPERIMENTAL. Controls how request_user_input should be presented.
+pub enum ToolRequestUserInputKind {
+    Decision,
+    KnowledgeCheck,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "v2/")]
@@ -5655,6 +5664,7 @@ pub struct ToolRequestUserInputParams {
     pub thread_id: String,
     pub turn_id: String,
     pub item_id: String,
+    pub kind: ToolRequestUserInputKind,
     pub questions: Vec<ToolRequestUserInputQuestion>,
 }
 

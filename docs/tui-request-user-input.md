@@ -9,11 +9,21 @@ The overlay renders one question at a time and collects:
 
 - A single selected option (when options exist).
 - Freeform notes (always available).
+- A visible prompt header, such as a regular decision label or a `Knowledge Check`
+  badge when the request is teaching-oriented.
 
 When options are present, notes are stored per selected option and the first
 option is selected by default, so every option question has an answer. If a
 question has no options and no notes are provided, the answer is submitted as
 `skipped`.
+
+Knowledge-check requests use lighter-weight teaching copy in the overlay:
+
+- The progress row shows a `Knowledge Check` label when no custom header is
+  provided.
+- The automatic "other" choice becomes "Skip or ask for explanation".
+- Notes prompts and footer hints shift from generic "notes" wording toward
+  "explain your thinking" / "ask for explanation".
 
 ## Focus and input routing
 

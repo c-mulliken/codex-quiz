@@ -1,0 +1,15 @@
+---
+source: tui/src/bottom_pane/request_user_input/mod.rs
+expression: "render_snapshot(&overlay, area)"
+---
+                                                                                                                        
+  Knowledge Check · Question 1/1 (1 unanswered)                                                                         
+  Why did I batch this query before rendering the list?                                                                 
+                                                                                                                        
+  › 1. To avoid an N+1 query pattern         Fetch related records up front so the loop does not trigger one query      
+                                             per row.                                                                   
+    2. To reduce Rust borrow checker errors  Change ownership structure before mapping over the rows.                   
+    3. To shrink the rendered HTML size      Compress the final template output before sending it.                      
+    4. Skip or ask for explanation           Skip this check for now, or add notes to say what felt unclear.            
+                                                                                                                        
+  tab to explain your thinking | enter to submit answer | esc to interrupt

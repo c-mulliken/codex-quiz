@@ -26,7 +26,8 @@ fn format_allowed_modes(default_mode_request_user_input: bool) -> String {
         [] => "no modes".to_string(),
         [mode] => format!("{mode} mode"),
         [first, second] => format!("{first} or {second} mode"),
-        [..] => format!("modes: {}", mode_names.join(",")),
+        [first, second, third] => format!("{first}, {second}, or {third} mode"),
+        [..] => format!("modes: {}", mode_names.join(", ")),
     }
 }
 
@@ -47,7 +48,7 @@ pub(crate) fn request_user_input_unavailable_message(
 pub(crate) fn request_user_input_tool_description(default_mode_request_user_input: bool) -> String {
     let allowed_modes = format_allowed_modes(default_mode_request_user_input);
     format!(
-        "Request user input for one to three short questions and wait for the response. This tool is only available in {allowed_modes}."
+        "Request user input for one to three short questions and wait for the response. Set `kind` to `decision` for user choices that should recommend an option, or `knowledge_check` for brief teaching prompts tied to the current work. This tool is only available in {allowed_modes}."
     )
 }
 

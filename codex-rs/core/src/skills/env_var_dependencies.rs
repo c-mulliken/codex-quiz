@@ -4,6 +4,7 @@ use std::env;
 use std::sync::Arc;
 
 use codex_protocol::request_user_input::RequestUserInputArgs;
+use codex_protocol::request_user_input::RequestUserInputKind;
 use codex_protocol::request_user_input::RequestUserInputQuestion;
 use codex_protocol::request_user_input::RequestUserInputResponse;
 use tracing::warn;
@@ -126,7 +127,10 @@ pub(crate) async fn request_skill_dependencies(
         return;
     }
 
-    let args = RequestUserInputArgs { questions };
+    let args = RequestUserInputArgs {
+        kind: RequestUserInputKind::Decision,
+        questions,
+    };
     let call_id = format!("skill-deps-{}", turn_context.sub_id);
     let response = sess
         .request_user_input(turn_context, call_id, args)

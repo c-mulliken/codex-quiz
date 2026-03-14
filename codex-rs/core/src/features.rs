@@ -167,7 +167,7 @@ pub enum Feature {
     DefaultModeRequestUserInput,
     /// Enable automatic review for approval prompts.
     GuardianApproval,
-    /// Enable collaboration modes (Plan, Default).
+    /// Enable collaboration modes (Default, Pair Programming, Plan).
     /// Kept for config backward compatibility; behavior is always collaboration-modes-enabled.
     CollaborationModes,
     /// Route MCP tool approval prompts through the MCP elicitation request path.

@@ -312,7 +312,8 @@ pub struct Config {
     /// Persisted startup availability NUX state for model tooltips.
     pub model_availability_nux: ModelAvailabilityNuxConfig,
 
-    /// Start the TUI in the specified collaboration mode (plan/default).
+    /// Start the TUI in the specified collaboration mode
+    /// (default/pair_programming/plan).
 
     /// Controls whether the TUI uses the terminal's alternate screen buffer.
     ///

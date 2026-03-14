@@ -1360,7 +1360,7 @@ fn create_request_user_input_tool(
 
     let options_schema = JsonSchema::Array {
         description: Some(
-            "Provide 2-3 mutually exclusive choices. Put the recommended option first and suffix its label with \"(Recommended)\". Do not include an \"Other\" option in this list; the client will add a free-form \"Other\" option automatically."
+            "Selectable choices for the question. Do not include an \"Other\" option in this list; the client will add one automatically when appropriate. Follow the formatting rules described in `kind`."
                 .to_string(),
         ),
         items: Box::new(JsonSchema::Object {
@@ -1408,6 +1408,15 @@ fn create_request_user_input_tool(
     };
 
     let mut properties = BTreeMap::new();
+    properties.insert(
+        "kind".to_string(),
+        JsonSchema::String {
+            description: Some(
+                "Optional presentation mode for the prompt. Use `decision` for normal user choices; provide 2-3 mutually exclusive choices, put the recommended option first, and suffix its label with \"(Recommended)\". Use `knowledge_check` for lightweight teaching prompts; provide 2-4 plausible choices, do not mark any answer as recommended, and avoid revealing the answer in the labels."
+                    .to_string(),
+            ),
+        },
+    );
     properties.insert("questions".to_string(), questions_schema);
 
     ToolSpec::Function(ResponsesApiTool {

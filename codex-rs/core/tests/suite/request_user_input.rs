@@ -310,14 +310,6 @@ async fn request_user_input_round_trip_in_default_mode_with_feature() -> anyhow:
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn request_user_input_rejected_in_pair_mode_alias() -> anyhow::Result<()> {
-    assert_request_user_input_rejected("Pair Programming", |model| CollaborationMode {
-        mode: ModeKind::PairProgramming,
-        settings: Settings {
-            model,
-            reasoning_effort: None,
-            developer_instructions: None,
-        },
-    })
-    .await
+async fn request_user_input_round_trip_in_pair_programming_mode() -> anyhow::Result<()> {
+    request_user_input_round_trip_for_mode(ModeKind::PairProgramming).await
 }
