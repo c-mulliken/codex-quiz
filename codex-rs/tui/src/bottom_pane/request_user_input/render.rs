@@ -268,11 +268,22 @@ impl RequestUserInputOverlay {
             let idx = self.current_index() + 1;
             let total = self.question_count();
             let base = format!("Question {idx}/{total}");
-            if unanswered > 0 {
-                Line::from(format!("{base} ({unanswered} unanswered)").dim())
+            let summary = if unanswered > 0 {
+                format!("{base} ({unanswered} unanswered)")
             } else {
-                Line::from(base.dim())
+                base
+            };
+            let mut spans = Vec::new();
+            if let Some(header) = self.prompt_header() {
+                if self.is_knowledge_check() {
+                    spans.push(header.cyan().bold());
+                } else {
+                    spans.push(header.bold());
+                }
+                spans.push(" · ".dim());
             }
+            spans.push(summary.dim());
+            Line::from(spans)
         } else {
             Line::from("No questions".dim())
         };

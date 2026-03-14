@@ -58,6 +58,7 @@ use codex_protocol::protocol::McpAuthStatus;
 use codex_protocol::protocol::McpInvocation;
 use codex_protocol::protocol::SessionConfiguredEvent;
 use codex_protocol::request_user_input::RequestUserInputAnswer;
+use codex_protocol::request_user_input::RequestUserInputKind;
 use codex_protocol::request_user_input::RequestUserInputQuestion;
 use codex_protocol::user_input::TextElement;
 use codex_utils_cli::format_env_display::format_env_display;
@@ -1979,6 +1980,7 @@ pub(crate) fn new_error_event(message: String) -> PlainHistoryCell {
 /// Renders a completed (or interrupted) request_user_input exchange in history.
 #[derive(Debug)]
 pub(crate) struct RequestUserInputResultCell {
+    pub(crate) kind: RequestUserInputKind,
     pub(crate) questions: Vec<RequestUserInputQuestion>,
     pub(crate) answers: HashMap<String, RequestUserInputAnswer>,
     pub(crate) interrupted: bool,
@@ -1999,7 +2001,12 @@ impl HistoryCell for RequestUserInputResultCell {
             .count();
         let unanswered = total.saturating_sub(answered);
 
-        let mut header = vec!["•".dim(), " ".into(), "Questions".bold()];
+        let title = if self.kind == RequestUserInputKind::KnowledgeCheck {
+            "Knowledge Check"
+        } else {
+            "Questions"
+        };
+        let mut header = vec!["•".dim(), " ".into(), title.bold()];
         header.push(format!(" {answered}/{total} answered").dim());
         if self.interrupted {
             header.push(" (interrupted)".cyan());

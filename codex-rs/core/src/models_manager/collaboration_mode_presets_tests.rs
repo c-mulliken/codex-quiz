@@ -3,15 +3,20 @@ use pretty_assertions::assert_eq;
 
 #[test]
 fn preset_names_use_mode_display_names() {
-    assert_eq!(plan_preset().name, ModeKind::Plan.display_name());
     assert_eq!(
         default_preset(CollaborationModesConfig::default()).name,
         ModeKind::Default.display_name()
     );
     assert_eq!(
+        pair_programming_preset().name,
+        ModeKind::PairProgramming.display_name()
+    );
+    assert_eq!(plan_preset().name, ModeKind::Plan.display_name());
+    assert_eq!(
         plan_preset().reasoning_effort,
         Some(Some(ReasoningEffort::Medium))
     );
+    assert_eq!(pair_programming_preset().reasoning_effort, None);
 }
 
 #[test]

@@ -3029,6 +3029,7 @@ impl Session {
         let event = EventMsg::RequestUserInput(RequestUserInputEvent {
             call_id,
             turn_id: turn_context.sub_id.clone(),
+            kind: args.kind,
             questions: args.questions,
         });
         self.send_event(turn_context, event).await;

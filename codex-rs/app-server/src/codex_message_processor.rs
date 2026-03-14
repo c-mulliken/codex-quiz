@@ -8171,6 +8171,7 @@ mod tests {
     use crate::outgoing_message::OutgoingMessage;
     use anyhow::Result;
     use codex_app_server_protocol::ServerRequestPayload;
+    use codex_app_server_protocol::ToolRequestUserInputKind;
     use codex_app_server_protocol::ToolRequestUserInputParams;
     use codex_protocol::protocol::SessionSource;
     use codex_protocol::protocol::SubAgentSource;
@@ -8484,6 +8485,7 @@ mod tests {
                     thread_id: thread_id.to_string(),
                     turn_id: "turn-1".to_string(),
                     item_id: "call-1".to_string(),
+                    kind: ToolRequestUserInputKind::Decision,
                     questions: vec![],
                 },
             ))

@@ -113,6 +113,7 @@ use codex_protocol::protocol::UndoStartedEvent;
 use codex_protocol::protocol::ViewImageToolCallEvent;
 use codex_protocol::protocol::WarningEvent;
 use codex_protocol::request_user_input::RequestUserInputEvent;
+use codex_protocol::request_user_input::RequestUserInputKind;
 use codex_protocol::request_user_input::RequestUserInputQuestion;
 use codex_protocol::request_user_input::RequestUserInputQuestionOption;
 use codex_protocol::user_input::TextElement;
@@ -2770,6 +2771,7 @@ async fn user_input_notification_overrides_pending_agent_turn_complete_notificat
     chat.handle_request_user_input_now(RequestUserInputEvent {
         call_id: "call-1".to_string(),
         turn_id: "turn-1".to_string(),
+        kind: RequestUserInputKind::Decision,
         questions: vec![RequestUserInputQuestion {
             id: "reasoning_scope".to_string(),
             header: "Reasoning scope".to_string(),
@@ -2800,6 +2802,7 @@ async fn handle_request_user_input_sets_pending_notification() {
     chat.handle_request_user_input_now(RequestUserInputEvent {
         call_id: "call-1".to_string(),
         turn_id: "turn-1".to_string(),
+        kind: RequestUserInputKind::Decision,
         questions: vec![RequestUserInputQuestion {
             id: "reasoning_scope".to_string(),
             header: "Reasoning scope".to_string(),

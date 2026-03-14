@@ -33,12 +33,16 @@ use crate::render::renderable::Renderable;
 use codex_protocol::protocol::Op;
 use codex_protocol::request_user_input::RequestUserInputAnswer;
 use codex_protocol::request_user_input::RequestUserInputEvent;
+use codex_protocol::request_user_input::RequestUserInputKind;
 use codex_protocol::request_user_input::RequestUserInputResponse;
 use codex_protocol::user_input::TextElement;
 use unicode_width::UnicodeWidthStr;
 
 const NOTES_PLACEHOLDER: &str = "Add notes";
+const KNOWLEDGE_CHECK_NOTES_PLACEHOLDER: &str = "Explain your thinking (optional)";
+const KNOWLEDGE_CHECK_EXPLAIN_PLACEHOLDER: &str = "Ask for an explanation (optional)";
 const ANSWER_PLACEHOLDER: &str = "Type your answer (optional)";
+const KNOWLEDGE_CHECK_ANSWER_PLACEHOLDER: &str = "Type what you understand (optional)";
 // Keep in sync with ChatComposer's minimum composer height.
 const MIN_COMPOSER_HEIGHT: u16 = 3;
 const SELECT_OPTION_PLACEHOLDER: &str = "Select an option to add notes";
@@ -46,6 +50,10 @@ pub(super) const TIP_SEPARATOR: &str = " | ";
 pub(super) const DESIRED_SPACERS_BETWEEN_SECTIONS: u16 = 2;
 const OTHER_OPTION_LABEL: &str = "None of the above";
 const OTHER_OPTION_DESCRIPTION: &str = "Optionally, add details in notes (tab).";
+const KNOWLEDGE_CHECK_HEADER: &str = "Knowledge Check";
+const KNOWLEDGE_CHECK_OTHER_OPTION_LABEL: &str = "Skip or ask for explanation";
+const KNOWLEDGE_CHECK_OTHER_OPTION_DESCRIPTION: &str =
+    "Skip this check for now, or add notes to say what felt unclear.";
 const UNANSWERED_CONFIRM_TITLE: &str = "Submit with unanswered questions?";
 const UNANSWERED_CONFIRM_GO_BACK: &str = "Go back";
 const UNANSWERED_CONFIRM_GO_BACK_DESC: &str = "Return to the first unanswered question.";
@@ -193,6 +201,14 @@ impl RequestUserInputOverlay {
         self.answers.get(idx)
     }
 
+    pub(super) fn request_kind(&self) -> RequestUserInputKind {
+        self.request.kind
+    }
+
+    pub(super) fn is_knowledge_check(&self) -> bool {
+        self.request_kind() == RequestUserInputKind::KnowledgeCheck
+    }
+
     fn question_count(&self) -> usize {
         self.request.questions.len()
     }
@@ -227,6 +243,18 @@ impl RequestUserInputOverlay {
         }
         self.current_answer()
             .and_then(|answer| answer.options_state.selected_idx)
+    }
+
+    fn selected_other_option(&self) -> bool {
+        let Some(question) = self.current_question() else {
+            return false;
+        };
+        let Some(options) = question.options.as_ref() else {
+            return false;
+        };
+        self.selected_option_index()
+            .is_some_and(|selected_idx| selected_idx == options.len())
+            && Self::other_option_enabled_for_question(question)
     }
 
     fn notes_has_content(&self, idx: usize) -> bool {
@@ -299,8 +327,8 @@ impl RequestUserInputOverlay {
                     let prefix_label = format!("{prefix} {number}. ");
                     let wrap_indent = UnicodeWidthStr::width(prefix_label.as_str());
                     rows.push(GenericDisplayRow {
-                        name: format!("{prefix_label}{OTHER_OPTION_LABEL}"),
-                        description: Some(OTHER_OPTION_DESCRIPTION.to_string()),
+                        name: format!("{prefix_label}{}", self.other_option_label()),
+                        description: Some(self.other_option_description().to_string()),
                         wrap_indent: Some(wrap_indent),
                         ..Default::default()
                     });
@@ -401,10 +429,50 @@ impl RequestUserInputOverlay {
     fn notes_placeholder(&self) -> &'static str {
         if self.has_options() && self.selected_option_index().is_none() {
             SELECT_OPTION_PLACEHOLDER
+        } else if self.is_knowledge_check() && self.selected_other_option() {
+            KNOWLEDGE_CHECK_EXPLAIN_PLACEHOLDER
+        } else if self.is_knowledge_check() && self.has_options() {
+            KNOWLEDGE_CHECK_NOTES_PLACEHOLDER
+        } else if self.is_knowledge_check() {
+            KNOWLEDGE_CHECK_ANSWER_PLACEHOLDER
         } else if self.has_options() {
             NOTES_PLACEHOLDER
         } else {
             ANSWER_PLACEHOLDER
+        }
+    }
+
+    fn other_option_label(&self) -> &'static str {
+        if self.is_knowledge_check() {
+            KNOWLEDGE_CHECK_OTHER_OPTION_LABEL
+        } else {
+            OTHER_OPTION_LABEL
+        }
+    }
+
+    fn other_option_description(&self) -> &'static str {
+        if self.is_knowledge_check() {
+            KNOWLEDGE_CHECK_OTHER_OPTION_DESCRIPTION
+        } else {
+            OTHER_OPTION_DESCRIPTION
+        }
+    }
+
+    pub(super) fn prompt_header(&self) -> Option<&str> {
+        let header = self
+            .current_question()
+            .map(|question| question.header.trim())
+            .filter(|header| !header.is_empty());
+        header.or_else(|| self.is_knowledge_check().then_some(KNOWLEDGE_CHECK_HEADER))
+    }
+
+    fn notes_entry_tip(&self) -> &'static str {
+        if self.is_knowledge_check() && self.selected_other_option() {
+            "tab to ask for explanation"
+        } else if self.is_knowledge_check() {
+            "tab to explain your thinking"
+        } else {
+            "tab to add notes"
         }
     }
 
@@ -431,7 +499,7 @@ impl RequestUserInputOverlay {
         let notes_visible = self.notes_ui_visible();
         if self.has_options() {
             if self.selected_option_index().is_some() && !notes_visible {
-                tips.push(FooterTip::highlighted("tab to add notes"));
+                tips.push(FooterTip::highlighted(self.notes_entry_tip()));
             }
             if self.selected_option_index().is_some() && notes_visible {
                 tips.push(FooterTip::new("tab or esc to clear notes"));
@@ -599,6 +667,7 @@ impl RequestUserInputOverlay {
     }
 
     fn option_label_for_index(
+        &self,
         question: &codex_protocol::request_user_input::RequestUserInputQuestion,
         idx: usize,
     ) -> Option<String> {
@@ -607,7 +676,7 @@ impl RequestUserInputOverlay {
             return options.get(idx).map(|opt| opt.label.clone());
         }
         if idx == options.len() && Self::other_option_enabled_for_question(question) {
-            return Some(OTHER_OPTION_LABEL.to_string());
+            return Some(self.other_option_label().to_string());
         }
         None
     }
@@ -733,7 +802,7 @@ impl RequestUserInputOverlay {
                 String::new()
             };
             let selected_label = selected_idx
-                .and_then(|selected_idx| Self::option_label_for_index(question, selected_idx));
+                .and_then(|selected_idx| self.option_label_for_index(question, selected_idx));
             let mut answer_list = selected_label.into_iter().collect::<Vec<_>>();
             if !notes.is_empty() {
                 answer_list.push(format!("user_note: {notes}"));
@@ -754,6 +823,7 @@ impl RequestUserInputOverlay {
             }));
         self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
             history_cell::RequestUserInputResultCell {
+                kind: self.request.kind,
                 questions: self.request.questions.clone(),
                 answers,
                 interrupted: false,
@@ -1281,6 +1351,7 @@ mod tests {
     use crate::app_event::AppEvent;
     use crate::bottom_pane::selection_popup_common::menu_surface_inset;
     use crate::render::renderable::Renderable;
+    use codex_protocol::request_user_input::RequestUserInputKind;
     use codex_protocol::request_user_input::RequestUserInputQuestion;
     use codex_protocol::request_user_input::RequestUserInputQuestionOption;
     use pretty_assertions::assert_eq;
@@ -1450,15 +1521,24 @@ mod tests {
         }
     }
 
-    fn request_event(
+    fn request_event_with_kind(
         turn_id: &str,
+        kind: RequestUserInputKind,
         questions: Vec<RequestUserInputQuestion>,
     ) -> RequestUserInputEvent {
         RequestUserInputEvent {
             call_id: "call-1".to_string(),
             turn_id: turn_id.to_string(),
+            kind,
             questions,
         }
+    }
+
+    fn request_event(
+        turn_id: &str,
+        questions: Vec<RequestUserInputQuestion>,
+    ) -> RequestUserInputEvent {
+        request_event_with_kind(turn_id, RequestUserInputKind::Decision, questions)
     }
 
     fn snapshot_buffer(buf: &Buffer) -> String {
@@ -1518,11 +1598,13 @@ mod tests {
         overlay.try_consume_user_input_request(RequestUserInputEvent {
             call_id: "call-2".to_string(),
             turn_id: "turn-2".to_string(),
+            kind: RequestUserInputKind::Decision,
             questions: vec![question_with_options("q2", "Second")],
         });
         overlay.try_consume_user_input_request(RequestUserInputEvent {
             call_id: "call-3".to_string(),
             turn_id: "turn-3".to_string(),
+            kind: RequestUserInputKind::Decision,
             questions: vec![question_with_options("q3", "Third")],
         });
 
@@ -2461,6 +2543,54 @@ mod tests {
         let area = Rect::new(0, 0, 120, 16);
         insta::assert_snapshot!(
             "request_user_input_options",
+            render_snapshot(&overlay, area)
+        );
+    }
+
+    #[test]
+    fn request_user_input_knowledge_check_snapshot() {
+        let (tx, _rx) = test_sender();
+        let overlay = RequestUserInputOverlay::new(
+            request_event_with_kind(
+                "turn-1",
+                RequestUserInputKind::KnowledgeCheck,
+                vec![RequestUserInputQuestion {
+                    id: "q1".to_string(),
+                    header: String::new(),
+                    question: "Why did I batch this query before rendering the list?"
+                        .to_string(),
+                    is_other: true,
+                    is_secret: false,
+                    options: Some(vec![
+                        RequestUserInputQuestionOption {
+                            label: "To avoid an N+1 query pattern".to_string(),
+                            description:
+                                "Fetch related records up front so the loop does not trigger one query per row."
+                                    .to_string(),
+                        },
+                        RequestUserInputQuestionOption {
+                            label: "To reduce Rust borrow checker errors".to_string(),
+                            description:
+                                "Change ownership structure before mapping over the rows."
+                                    .to_string(),
+                        },
+                        RequestUserInputQuestionOption {
+                            label: "To shrink the rendered HTML size".to_string(),
+                            description:
+                                "Compress the final template output before sending it."
+                                    .to_string(),
+                        },
+                    ]),
+                }],
+            ),
+            tx,
+            true,
+            false,
+            false,
+        );
+        let area = Rect::new(0, 0, 120, 16);
+        insta::assert_snapshot!(
+            "request_user_input_knowledge_check",
             render_snapshot(&overlay, area)
         );
     }

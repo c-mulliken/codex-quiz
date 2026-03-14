@@ -1486,6 +1486,14 @@
     "ThreadId": {
       "type": "string"
     },
+    "ToolRequestUserInputKind": {
+      "description": "EXPERIMENTAL. Controls how request_user_input should be presented.",
+      "enum": [
+        "decision",
+        "knowledge_check"
+      ],
+      "type": "string"
+    },
     "ToolRequestUserInputOption": {
       "description": "EXPERIMENTAL. Defines a single selectable option for request_user_input.",
       "properties": {
@@ -1508,6 +1516,9 @@
         "itemId": {
           "type": "string"
         },
+        "kind": {
+          "$ref": "#/definitions/ToolRequestUserInputKind"
+        },
         "questions": {
           "items": {
             "$ref": "#/definitions/ToolRequestUserInputQuestion"
@@ -1523,6 +1534,7 @@
       },
       "required": [
         "itemId",
+        "kind",
         "questions",
         "threadId",
         "turnId"

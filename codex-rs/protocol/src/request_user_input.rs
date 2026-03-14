@@ -5,6 +5,14 @@ use serde::Deserialize;
 use serde::Serialize;
 use ts_rs::TS;
 
+#[derive(Debug, Clone, Copy, Default, Deserialize, Serialize, PartialEq, Eq, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum RequestUserInputKind {
+    #[default]
+    Decision,
+    KnowledgeCheck,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, JsonSchema, TS)]
 pub struct RequestUserInputQuestionOption {
     pub label: String,
@@ -30,6 +38,8 @@ pub struct RequestUserInputQuestion {
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, JsonSchema, TS)]
 pub struct RequestUserInputArgs {
+    #[serde(default)]
+    pub kind: RequestUserInputKind,
     pub questions: Vec<RequestUserInputQuestion>,
 }
 
@@ -51,5 +61,9 @@ pub struct RequestUserInputEvent {
     /// Uses `#[serde(default)]` for backwards compatibility.
     #[serde(default)]
     pub turn_id: String,
+    /// Presentation mode for this request. Uses `#[serde(default)]` so
+    /// older persisted events continue to deserialize as decisions.
+    #[serde(default)]
+    pub kind: RequestUserInputKind,
     pub questions: Vec<RequestUserInputQuestion>,
 }

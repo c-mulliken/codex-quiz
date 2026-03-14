@@ -5477,6 +5477,7 @@
       "description": "Initial collaboration mode to use when the TUI starts.",
       "enum": [
         "plan",
+        "pair_programming",
         "default"
       ],
       "type": "string"

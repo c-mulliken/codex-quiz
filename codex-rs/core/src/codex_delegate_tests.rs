@@ -21,6 +21,7 @@ use codex_protocol::request_permissions::RequestPermissionsEvent;
 use codex_protocol::request_permissions::RequestPermissionsResponse;
 use codex_protocol::request_user_input::RequestUserInputAnswer;
 use codex_protocol::request_user_input::RequestUserInputEvent;
+use codex_protocol::request_user_input::RequestUserInputKind;
 use codex_protocol::request_user_input::RequestUserInputQuestion;
 use pretty_assertions::assert_eq;
 use serde_json::json;
@@ -379,6 +380,7 @@ async fn delegated_mcp_guardian_abort_returns_synthetic_decline_answer() {
         &RequestUserInputEvent {
             call_id: "call-1".to_string(),
             turn_id: "child-turn-1".to_string(),
+            kind: RequestUserInputKind::Decision,
             questions: vec![RequestUserInputQuestion {
                 id: format!("{MCP_TOOL_APPROVAL_QUESTION_ID_PREFIX}_call-1"),
                 header: "Approve app tool call?".to_string(),
